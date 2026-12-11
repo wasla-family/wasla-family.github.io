@@ -14781,9 +14781,10 @@ Error generating stack: ` + i.message + `
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M3.6 19.6c0-3.1 2.2-5.3 5-5.3s5 2.2 5 5.3" }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M14.6 19.6c0-2.5 1.1-4.2 2.9-4.2s2.9 1.7 2.9 4.2" })
     ] }),
-    chat: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M4.2 6.8A2.6 2.6 0 0 1 6.8 4.2h10.4A2.6 2.6 0 0 1 19.8 6.8v6.6a2.6 2.6 0 0 1-2.6 2.6h-6.4l-4.6 3.8v-3.8a2.6 2.6 0 0 1-2-2.6z" }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M8.6 9.4h6.8M8.6 12.4h4.2" })
+    recap: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "5", y: "4.4", width: "14", height: "15.6", rx: "2.6" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M9 4.6h6" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M8.6 10.6h6.8M8.6 14.2h4.4" })
     ] })
   };
   function BottomNav({ account }) {
@@ -14794,344 +14795,200 @@ Error generating stack: ` + i.message + `
       { to: "/log", label: "\u0627\u0644\u062F\u0641\u062A\u0631", icon: "log" },
       { to: "/parents", label: "\u0644\u0644\u0623\u0647\u0644", icon: "parents" }
     ];
-    if (parent) tabs.push({ to: "/chat", label: "\u0627\u0644\u0645\u0633\u0627\u0639\u062F", icon: "chat" });
+    if (parent) tabs.push({ to: "/recap", label: "\u0627\u0644\u0645\u0644\u062E\u0635", icon: "recap" });
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("nav", { className: "wasla-tabbar", "aria-label": "\u0634\u0627\u0634\u0627\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642", children: tabs.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(NavLink, { to: tab.to, end: tab.end, className: "wasla-tab", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("svg", { className: "wasla-tab-icon", viewBox: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", children: paths[tab.icon] }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "wasla-tab-label", children: tab.label })
     ] }, tab.to)) });
   }
 
-  // src/Chat.tsx
+  // src/Recap.tsx
   var import_react3 = __toESM(require_react());
-
-  // src/gemini.ts
-  var KEY_STORE = "wasla.gemini.key.v1";
-  var GEMINI_MODEL = "gemini-2.5-flash";
-  function getKey() {
-    try {
-      return (window.localStorage.getItem(KEY_STORE) || "").trim();
-    } catch (error) {
-      return "";
-    }
-  }
-  function saveKey(key) {
-    try {
-      window.localStorage.setItem(KEY_STORE, key.trim());
-    } catch (error) {
-    }
-  }
-  function forgetKey() {
-    try {
-      window.localStorage.removeItem(KEY_STORE);
-    } catch (error) {
-    }
-  }
-  async function askGemini(text, audio) {
-    const key = getKey();
-    if (!key) throw new Error("\u0645\u0641\u064A\u0634 \u0645\u0641\u062A\u0627\u062D Gemini \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632.");
-    const parts = [{ text }];
-    if (audio) parts.push({ inline_data: { mime_type: audio.mimeType, data: audio.base64 } });
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: { temperature: 0.5, maxOutputTokens: 1024 }
-      })
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) {
-      const detail = data && data.error && data.error.message ? String(data.error.message) : `HTTP ${response.status}`;
-      throw new Error("Gemini \u0645\u0631\u062F\u0651\u0634: " + detail);
-    }
-    const candidate = data && data.candidates && data.candidates[0];
-    const textOut = candidate && candidate.content && Array.isArray(candidate.content.parts) ? candidate.content.parts.map((part) => part.text || "").join("").trim() : "";
-    if (!textOut) throw new Error("Gemini \u0631\u062C\u0651\u0639 \u0631\u062F \u0641\u0627\u0636\u064A. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.");
-    return textOut;
-  }
-  function base64FromBytes(bytes) {
-    let binary = "";
-    const chunk = 32768;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
-    }
-    return window.btoa(binary);
-  }
-  async function voiceNoteToWav(blob) {
-    const arrayBuffer = await blob.arrayBuffer();
-    const context = new AudioContext();
-    const decoded = await context.decodeAudioData(arrayBuffer.slice(0));
-    await context.close();
-    const rate = 16e3;
-    const frames = Math.max(1, Math.ceil(decoded.duration * rate));
-    const offline = new OfflineAudioContext(1, frames, rate);
-    const source = offline.createBufferSource();
-    source.buffer = decoded;
-    source.connect(offline.destination);
-    source.start();
-    const rendered = await offline.startRendering();
-    const samples = rendered.getChannelData(0);
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-    const writeText = (offset2, value) => {
-      for (let i = 0; i < value.length; i += 1) view.setUint8(offset2 + i, value.charCodeAt(i));
-    };
-    writeText(0, "RIFF");
-    view.setUint32(4, 36 + samples.length * 2, true);
-    writeText(8, "WAVE");
-    writeText(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, rate, true);
-    view.setUint32(28, rate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeText(36, "data");
-    view.setUint32(40, samples.length * 2, true);
-    let offset = 44;
-    for (let i = 0; i < samples.length; i += 1) {
-      const sample = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(offset, sample < 0 ? sample * 32768 : sample * 32767, true);
-      offset += 2;
-    }
-    return { base64: base64FromBytes(new Uint8Array(buffer)), mimeType: "audio/wav" };
-  }
-
-  // src/Chat.tsx
   var import_jsx_runtime4 = __toESM(require_jsx_runtime());
-  function when(iso) {
-    const date = new Date(iso);
-    return date.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }) + " \xB7 " + date.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+  var DAY = 24 * 60 * 60 * 1e3;
+  function startOfDay(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   }
-  function line(entry) {
-    const feeling = feelingById(entry.feeling);
-    const card = CARDS.find((item) => item.id === entry.cardId);
-    const parts = [card ? card.title : "\u0643\u0627\u0631\u062A", feeling ? feeling.label : entry.feeling];
-    if (entry.note) parts.push("\xAB" + entry.note + "\xBB");
-    parts.push(entry.who === "child" ? "\u0633\u062C\u0651\u0644\u0647 \u0627\u0644\u0637\u0641\u0644" : "\u0633\u062C\u0651\u0644\u0648\u0647 \u0627\u0644\u0623\u0647\u0644");
-    parts.push(when(entry.at));
-    return "- " + parts.join(" \xB7 ");
-  }
-  function todayEntries(entries) {
-    const today = (/* @__PURE__ */ new Date()).toDateString();
-    return entries.filter((entry) => new Date(entry.at).toDateString() === today);
-  }
-  function weekEntries(entries) {
-    const since = Date.now() - 7 * 24 * 60 * 60 * 1e3;
-    return entries.filter((entry) => new Date(entry.at).getTime() >= since);
+  function inRange(entries, from, to2) {
+    return entries.filter((entry) => {
+      const at = new Date(entry.at).getTime();
+      return at >= from && at < to2;
+    });
   }
   function tally(entries) {
-    if (!entries.length) return "\u0645\u0641\u064A\u0634 \u0648\u0644\u0627 \u0648\u0627\u062D\u062F";
     const counts = /* @__PURE__ */ new Map();
     entries.forEach((entry) => counts.set(entry.feeling, (counts.get(entry.feeling) || 0) + 1));
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id2, count]) => {
-      const feeling = feelingById(id2);
-      return (feeling ? feeling.label : id2) + " \xD7" + count;
-    }).join("\u060C ");
+    return [...counts.entries()].map(([id2, count]) => ({ feeling: feelingById(id2), count })).filter((row) => Boolean(row.feeling)).sort((a, b) => b.count - a.count);
   }
-  function instruction(account, entries, profile, scope) {
-    const today = todayEntries(entries);
-    const week = weekEntries(entries);
+  function weekday(date) {
+    return date.toLocaleDateString("ar-EG", { weekday: "short" });
+  }
+  function suggestion(profile, week, dominant) {
+    const used = new Set(week.map((entry) => entry.cardId));
+    const pool = cardsFor(profile.band).filter((card2) => !used.has(card2.id));
+    const card = pool.length ? pool[0] : dailyCard(profile.band);
+    if (!week.length) {
+      return {
+        title: "\u0627\u0628\u062F\u0623\u0648\u0627 \u0645\u0646 \u0643\u0627\u0631\u062A \u0648\u0627\u062D\u062F",
+        body: "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0625\u062D\u0633\u0627\u0633\u0627\u062A \u0645\u0633\u062C\u0644\u0629. \u0627\u0641\u062A\u062D\u0648\u0627 \u0643\u0627\u0631\u062A\u060C \u0627\u0639\u0645\u0644\u0648\u0627 \u0627\u0644\u0646\u0634\u0627\u0637\u060C \u0648\u0633\u062C\u0651\u0644\u0648\u0627 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0641\u064A \u0627\u0644\u0622\u062E\u0631.",
+        card: dailyCard(profile.band)
+      };
+    }
+    if (dominant && dominant.group === "hard") {
+      return {
+        title: "\u0625\u062D\u0633\u0627\u0633 \u0635\u0639\u0628 \u0627\u062A\u0643\u0631\u0631",
+        body: "\u0627\u0644\u0623\u063A\u0644\u0628 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \xAB" + dominant.label + "\xBB. \u062C\u0631\u0651\u0628\u0648\u0627 \u0643\u0627\u0631\u062A \u062C\u062F\u064A\u062F\u060C \u0648\u0627\u0633\u0645\u0639\u0648\u0627 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0635\u0644\u0651\u062D\u0648\u0627: \xAB\u062D\u0643\u0651\u064A\u0644\u064A \u0623\u0643\u062A\u0631\xBB.",
+        card
+      };
+    }
+    if (dominant && dominant.group === "unsure") {
+      return {
+        title: "\u0644\u0633\u0647 \u0628\u064A\u062F\u0648\u0651\u0631 \u0639\u0644\u0649 \u0627\u0644\u0643\u0644\u0645\u0629",
+        body: "\u0643\u062A\u064A\u0631 \u0645\u0646 \u0627\u0644\u0625\u062D\u0633\u0627\u0633\u0627\u062A \xAB\u0645\u0634 \u0639\u0627\u0631\u0641\xBB\u060C \u0648\u062F\u0647 \u0639\u0627\u062F\u064A. \u062C\u0631\u0651\u0628\u0648\u0627 \u0643\u0627\u0631\u062A \u0641\u064A\u0647 \u0648\u0634\u0648\u0634 \u0648\u0643\u0644\u0645\u0627\u062A\u060C \u0648\u0633\u0645\u0651\u0648\u0627 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0633\u0648\u0627.",
+        card
+      };
+    }
+    return {
+      title: "\u0643\u0645\u0651\u0644\u0648\u0627 \u0639\u0644\u0649 \u0646\u0641\u0633 \u0627\u0644\u0631\u0648\u062D",
+      body: "\u0627\u0644\u0625\u062D\u0633\u0627\u0633\u0627\u062A \u0627\u0644\u062D\u0644\u0648\u0629 \u0623\u0643\u062A\u0631 \u0641\u064A \u0627\u0644\u0633\u062C\u0644. \u062D\u0627\u0641\u0638\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u062F\u0629: \u0643\u0627\u0631\u062A \u0648\u0627\u062D\u062F \u0643\u0644 \u064A\u0648\u0645\u060C \u0648\u0633\u062C\u0651\u0644\u0648\u0627 \u0627\u0644\u0625\u062D\u0633\u0627\u0633.",
+      card
+    };
+  }
+  function Recap({ account, entries, profile }) {
+    const now = Date.now();
+    const todayStart = startOfDay(new Date(now));
+    const weekStart = todayStart - 6 * DAY;
+    const prevStart = weekStart - 7 * DAY;
+    const today = (0, import_react3.useMemo)(() => inRange(entries, todayStart, todayStart + DAY), [entries, todayStart]);
+    const week = (0, import_react3.useMemo)(() => inRange(entries, weekStart, todayStart + DAY), [entries, weekStart, todayStart]);
+    const prev = (0, import_react3.useMemo)(() => inRange(entries, prevStart, weekStart), [entries, prevStart, weekStart]);
+    const weekTally = tally(week);
+    const todayTally = tally(today);
+    const dominant = weekTally.length ? weekTally[0].feeling : null;
+    const tip = suggestion(profile, week, dominant);
+    const child = profile.name || "\u0627\u0644\u0637\u0641\u0644";
     const band = profile.band === "all" ? "\u0643\u0644 \u0627\u0644\u0643\u0631\u0648\u062A" : bandLabel(profile.band);
-    return [
-      "\u0627\u0646\u062A \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0631\u064A \u062C\u0648\u0651\u0647 \u062A\u0637\u0628\u064A\u0642 \xAB\u0648\u0635\u0644\u0629\xBB. \u0628\u062A\u0631\u062F \u0639\u0644\u0649 " + account.title + " \u0628\u0627\u0644\u0639\u0631\u0628\u064A \u0627\u0644\u0645\u0635\u0631\u064A \u0627\u0644\u0628\u0633\u064A\u0637.",
-      "\u062F\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u062D\u0642\u064A\u0642\u064A\u0629 \u0645\u0646 \u062F\u0641\u062A\u0631 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632\u060C \u0648\u0627\u0646\u062A \u0645\u0633\u0645\u0648\u062D \u0644\u0643 \u062A\u0639\u062A\u0645\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A \u0628\u0633:",
-      "\u0627\u0633\u0645 \u0627\u0644\u0637\u0641\u0644: " + (profile.name || "\u0645\u0634 \u0645\u0643\u062A\u0648\u0628"),
-      "\u0627\u0644\u0641\u0626\u0629 \u0627\u0644\u0639\u0645\u0631\u064A\u0629 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629: " + band,
-      "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0625\u062D\u0633\u0627\u0633\u0627\u062A \u0627\u0644\u0645\u0633\u062C\u0644\u0629: " + entries.length,
-      "\u062A\u0648\u0632\u064A\u0639 \u0625\u062D\u0633\u0627\u0633\u0627\u062A \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645: " + tally(week),
-      "",
-      "\u0633\u062C\u0644 \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645 (\u0627\u0644\u0623\u062D\u062F\u062B \u0627\u0644\u0623\u0648\u0644):",
-      week.length ? week.map(line).join("\n") : "\u0645\u0641\u064A\u0634 \u0623\u064A \u062D\u0627\u062C\u0629 \u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645.",
-      "",
-      "\u0633\u062C\u0644 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629:",
-      today.length ? today.map(line).join("\n") : "\u0645\u0641\u064A\u0634 \u0623\u064A \u062D\u0627\u062C\u0629 \u0627\u062A\u0633\u062C\u0644\u062A \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629.",
-      "",
-      "\u0627\u0644\u0645\u0637\u0644\u0648\u0628: " + (scope === "today" ? "\u0644\u062E\u0651\u0635 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629: \u0627\u0644\u0637\u0641\u0644 \u0639\u0645\u0644 \u0625\u064A\u0647\u060C \u0648\u0625\u064A\u0647 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0627\u0644\u063A\u0627\u0644\u0628\u060C \u0648\u0645\u0644\u0627\u062D\u0638\u0629 \u0648\u0627\u062D\u062F\u0629 \u0645\u0641\u064A\u062F\u0629\u060C \u0648\u062E\u0637\u0648\u0629 \u0635\u063A\u064A\u0631\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0628\u0643\u0631\u0629." : "\u0644\u062E\u0651\u0635 \u0627\u0644\u0623\u0633\u0628\u0648\u0639: \u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0627\u062A\u0643\u0631\u0631\u060C \u0648\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0627\u062A\u063A\u064A\u0631\u060C \u0648\u0645\u0644\u0627\u062D\u0638\u0629 \u0648\u0627\u062D\u062F\u0629 \u0645\u0641\u064A\u062F\u0629\u060C \u0648\u062E\u0637\u0648\u0629 \u0635\u063A\u064A\u0631\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u062C\u0627\u064A."),
-      "\u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0633\u062C\u0644 \u062F\u0647 \u0628\u0633. \u0644\u0648 \u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0643\u0641\u0627\u064A\u0629\u060C \u0642\u0648\u0644 \u0643\u062F\u0647 \u0628\u0635\u0631\u0627\u062D\u0629 \u0648\u0645\u062A\u062E\u062A\u0631\u0639\u0634 \u062D\u0627\u062C\u0629.",
-      "\u0644\u0648 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0639\u062A \u0641\u0648\u064A\u0633 \u0646\u0648\u062A\u060C \u0627\u0633\u0645\u0639\u0647 \u0648\u0631\u062F \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0628\u064A\u0642\u0648\u0644\u0647 \u0645\u0639 \u0627\u0644\u0623\u062E\u0630 \u0641\u064A \u0627\u0644\u0627\u0639\u062A\u0628\u0627\u0631 \u0627\u0644\u0633\u062C\u0644.",
-      "\u0645\u062A\u0639\u0645\u0644\u0634 \u062A\u0634\u062E\u064A\u0635 \u0637\u0628\u064A \u0623\u0648 \u0646\u0641\u0633\u064A. \u062E\u0644\u064A\u0643 \u062F\u0627\u0641\u064A \u0648\u0645\u062E\u062A\u0635\u0631: \u0666 \u0623\u0633\u0637\u0631 \u0643\u062A\u064A\u0631."
-    ].join("\n");
-  }
-  function Chat({ account, entries, profile }) {
-    const [bubbles, setBubbles] = (0, import_react3.useState)([]);
-    const [draft, setDraft] = (0, import_react3.useState)("");
-    const [busy, setBusy] = (0, import_react3.useState)(false);
-    const [error, setError] = (0, import_react3.useState)("");
-    const [recording, setRecording] = (0, import_react3.useState)(false);
-    const [key, setKey] = (0, import_react3.useState)(() => getKey());
-    const [keyDraft, setKeyDraft] = (0, import_react3.useState)("");
-    const recorder = (0, import_react3.useRef)(null);
-    const chunks = (0, import_react3.useRef)([]);
-    const today = todayEntries(entries);
-    const ask = async (label, scope, audio) => {
-      setBusy(true);
-      setError("");
-      setBubbles((list) => [...list, { id: "you-" + Date.now(), from: "you", text: label }]);
-      try {
-        const reply = await askGemini(instruction(account, entries, profile, scope) + (label ? "\n\n\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0623\u0628/\u0627\u0644\u0623\u0645: " + label : ""), audio);
-        setBubbles((list) => [...list, { id: "bot-" + Date.now() + "r", from: "bot", text: reply }]);
-      } catch (problem) {
-        setError(problem instanceof Error ? problem.message : "\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644.");
-      } finally {
-        setBusy(false);
-      }
-    };
-    const startRecording = async () => {
-      setError("");
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const media = new MediaRecorder(stream);
-        chunks.current = [];
-        media.ondataavailable = (event) => {
-          if (event.data && event.data.size) chunks.current.push(event.data);
-        };
-        media.onstop = async () => {
-          stream.getTracks().forEach((track) => track.stop());
-          const blob = new Blob(chunks.current, { type: media.mimeType || "audio/webm" });
-          if (!blob.size) {
-            setError("\u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0637\u0644\u0639 \u0641\u0627\u0636\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.");
-            return;
-          }
-          try {
-            const audio = await voiceNoteToWav(blob);
-            await ask("\u0641\u0648\u064A\u0633 \u0646\u0648\u062A", "today", audio);
-          } catch (problem) {
-            setBusy(false);
-            setError("\u0645\u0634 \u0639\u0627\u0631\u0641 \u0623\u0642\u0631\u0627 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u062F\u0647\u060C \u062C\u0631\u0651\u0628 \u062A\u0633\u062C\u0651\u0644 \u062A\u0627\u0646\u064A.");
-          }
-        };
-        media.start();
-        recorder.current = media;
-        setRecording(true);
-      } catch (problem) {
-        setError("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0648\u0635\u0644 \u0644\u0644\u0645\u0627\u064A\u0643. \u0627\u062A\u0623\u0643\u062F \u0625\u0646\u0643 \u0633\u0645\u062D\u062A \u0644\u0644\u062A\u0637\u0628\u064A\u0642 \u064A\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0645\u0627\u064A\u0643.");
-      }
-    };
-    const stopRecording = () => {
-      setRecording(false);
-      recorder.current?.stop();
-    };
-    const sendText = () => {
-      const text = draft.trim();
-      if (!text || busy) return;
-      setDraft("");
-      void ask(text, "today");
-    };
-    if (!key) {
-      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-screen", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { className: "wasla-h1", children: "\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0647\u0644" }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-lead", children: "\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0642\u0631\u0627 \u0627\u0644\u0644\u064A \u0627\u062A\u0633\u062C\u0644 \u0641\u064A \u062F\u0641\u062A\u0631 \u0627\u0644\u0637\u0641\u0644 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C \u0648\u064A\u0631\u062F \u0639\u0644\u064A\u0643 \u0628\u0645\u0644\u062E\u0635. \u0639\u0634\u0627\u0646 \u064A\u0634\u062A\u063A\u0644 \u0644\u0627\u0632\u0645 \u0645\u0641\u062A\u0627\u062D Gemini \u0645\u062C\u0627\u0646\u064A \u0645\u0646 \u062D\u0633\u0627\u0628 \u062C\u0648\u062C\u0644." }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "wasla-h2", children: "\u062D\u0637 \u0645\u0641\u062A\u0627\u062D Gemini" }),
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const from = weekStart + index * DAY;
+      const list = inRange(entries, from, from + DAY);
+      return { date: new Date(from), count: list.length, top: tally(list)[0]?.feeling ?? null };
+    });
+    const peak = Math.max(1, ...days.map((day) => day.count));
+    const cardsUsed = [...new Set(week.map((entry) => entry.cardId))].map((id2) => CARDS.find((card) => card.id === id2)).filter((card) => Boolean(card));
+    const change = week.length - prev.length;
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-screen wasla-recap", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { className: "wasla-h1", children: "\u0645\u0644\u062E\u0635 \u0627\u0644\u062F\u0641\u062A\u0631" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-lead", children: "\u0643\u0644 \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u062F\u0641\u062A\u0631 \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0645\u0646 \u063A\u064A\u0631 \u0625\u0646\u062A\u0631\u0646\u062A \u0648\u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u062E\u062F\u0645\u0629 \u0628\u0631\u0651\u0647. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u0637\u0644\u0639 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632." }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-recap-tiles", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-recap-tile", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-num", children: arabicNumber(today.length) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "wasla-recap-label", children: [
+            feelingNoun(today.length),
+            " \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-recap-tile", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-num", children: arabicNumber(week.length) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "wasla-recap-label", children: [
+            feelingNoun(week.length),
+            " \u0641\u064A \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-recap-tile", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-num", children: change === 0 ? "=" : arabicNumber(Math.abs(change)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-label", children: change === 0 ? "\u0632\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0644\u064A \u0641\u0627\u062A" : change > 0 ? "\u0625\u062D\u0633\u0627\u0633 \u0632\u064A\u0627\u062F\u0629 \u0639\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0644\u064A \u0641\u0627\u062A" : "\u0625\u062D\u0633\u0627\u0633 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0644\u064A \u0641\u0627\u062A" })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "wasla-panel", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "wasla-h2", children: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629" }),
+        today.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "wasla-lead", children: [
-            "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F \u063A\u064A\u0631 \u062C\u0648\u062C\u0644. \u062A\u0642\u062F\u0631 \u062A\u0637\u0644\u0639\u0647 \u0645\u0646",
+            child,
+            " \u0633\u062C\u0651\u0644 ",
+            arabicNumber(today.length),
             " ",
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("a", { className: "wasla-link", href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noreferrer", children: "aistudio.google.com" }),
+            feelingNoun(today.length),
+            "\u060C \u0648\u0627\u0644\u0623\u063A\u0644\u0628",
+            " ",
+            todayTally[0].feeling.emoji,
+            " ",
+            todayTally[0].feeling.label,
             "."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "wasla-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u0627\u0644\u0645\u0641\u062A\u0627\u062D" }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-              "input",
-              {
-                value: keyDraft,
-                onChange: (event) => setKeyDraft(event.target.value),
-                placeholder: "AIza...",
-                dir: "ltr",
-                autoCapitalize: "none",
-                spellCheck: false
-              }
-            )
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "wasla-actions", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-            "button",
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "wasla-recap-list", children: today.map((entry) => {
+            const feeling = feelingById(entry.feeling);
+            const card = CARDS.find((item) => item.id === entry.cardId);
+            return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { className: "wasla-recap-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-feel", children: feeling ? feeling.emoji + " " + feeling.label : entry.feeling }),
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-card", children: card ? card.title : "\u0643\u0627\u0631\u062A" }),
+              entry.note ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "wasla-recap-note", children: [
+                "\xAB",
+                entry.note,
+                "\xBB"
+              ] }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "wasla-recap-when", children: [
+                formatWhen(entry.at),
+                " \xB7 ",
+                entry.who === "child" ? "\u0627\u0644\u0637\u0641\u0644" : "\u0627\u0644\u0623\u0647\u0644"
+              ] })
+            ] }, entry.id);
+          }) })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-lead", children: "\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0627\u062A\u0633\u062C\u0644\u062A \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0644\u0633\u0647." })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "wasla-panel", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "wasla-h2", children: "\u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "wasla-week", role: "img", "aria-label": "\u0639\u062F\u062F \u0627\u0644\u0625\u062D\u0633\u0627\u0633\u0627\u062A \u0641\u064A \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645: " + days.map((day) => weekday(day.date) + " " + day.count).join("\u060C "), children: days.map((day) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-week-day", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-week-count", children: day.count ? arabicNumber(day.count) : "" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "span",
             {
-              type: "button",
-              className: "wasla-primary",
-              onClick: () => {
-                const value = keyDraft.trim();
-                if (!value) {
-                  setError("\u0627\u0644\u0635\u0642 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0623\u0648\u0644.");
-                  return;
-                }
-                saveKey(value);
-                setKey(value);
-                setKeyDraft("");
-                setError("");
-              },
-              children: "\u0627\u062D\u0641\u0638 \u0627\u0644\u0645\u0641\u062A\u0627\u062D"
+              className: "wasla-week-bar" + (day.count ? "" : " is-empty"),
+              style: { height: Math.max(6, Math.round(day.count / peak * 64)) + "px" }
             }
-          ) }),
-          error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-login-error", children: error }) : null
-        ] })
-      ] });
-    }
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-screen wasla-chat", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-chat-head", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { className: "wasla-h1", children: "\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0647\u0644" }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-          "button",
-          {
-            type: "button",
-            className: "wasla-quiet-link",
-            onClick: () => {
-              forgetKey();
-              setKey("");
-              setBubbles([]);
-            },
-            children: "\u0627\u0645\u0633\u062D \u0627\u0644\u0645\u0641\u062A\u0627\u062D"
-          }
-        )
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-week-label", children: weekday(day.date) })
+        ] }, day.date.toISOString())) }),
+        weekTally.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "wasla-lead", children: [
+            "\u0627\u0644\u0623\u063A\u0644\u0628 \u0641\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 ",
+            dominant ? dominant.emoji + " " + dominant.label : "",
+            "\u060C \u0648\u0641\u064A\u0647",
+            " ",
+            arabicNumber(cardsUsed.length),
+            " ",
+            cardNoun(cardsUsed.length),
+            " \u0645\u0633\u062A\u062E\u062F\u0645\u0629."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "wasla-recap-tally", children: weekTally.map((row) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "wasla-recap-feel", children: [
+              row.feeling.emoji,
+              " ",
+              row.feeling.label
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-recap-count", children: arabicNumber(row.count) })
+          ] }, row.feeling.id)) })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-lead", children: "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0625\u062D\u0633\u0627\u0633\u0627\u062A \u0641\u064A \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "wasla-lead", children: [
-        "\u0627\u0628\u0639\u062A \u0641\u0648\u064A\u0633 \u0646\u0648\u062A \u0623\u0648 \u0627\u0643\u062A\u0628 \u0633\u0624\u0627\u0644\u0643\u060C \u0648\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0631\u062F \u0639\u0644\u064A\u0643 \u0645\u0646 \u0633\u062C\u0644 \u0627\u0644\u0637\u0641\u0644 \u0641\u064A \u0627\u0644\u062F\u0641\u062A\u0631:",
-        " ",
-        entries.length ? arabicNumber(entries.length) + " " + feelingNoun(entries.length) + " \u0645\u0633\u062C\u0644\u060C \u0645\u0646\u0647\u0627 " + arabicNumber(today.length) + " \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629." : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0645\u0633\u062C\u0644\u0629."
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "wasla-panel wasla-suggest", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "wasla-h2", children: tip.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-lead", children: tip.body }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "wasla-recap-cardline", children: [
+          "\u0643\u0627\u0631\u062A \u0645\u0642\u062A\u0631\u062D: ",
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: tip.card.title }),
+          " \xB7 ",
+          arabicNumber(tip.card.minutes),
+          " ",
+          minutesNoun(tip.card.minutes)
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { to: "/cards", className: "wasla-link", children: "\u0627\u0641\u062A\u062D \u0627\u0644\u0643\u0631\u0648\u062A" })
       ] }),
-      bubbles.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-chat-empty", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "wasla-primary", onClick: () => void ask("\u0639\u0627\u064A\u0632 \u0645\u0644\u062E\u0635 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629", "today"), disabled: busy, children: "\u0645\u0644\u062E\u0635 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629" }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "wasla-primary wasla-primary-quiet", onClick: () => void ask("\u0639\u0627\u064A\u0632 \u0645\u0644\u062E\u0635 \u0627\u0644\u0623\u0633\u0628\u0648\u0639", "week"), disabled: busy, children: "\u0645\u0644\u062E\u0635 \u0627\u0644\u0623\u0633\u0628\u0648\u0639" }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-chat-hint", children: "\u0623\u0648 \u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0627\u062A\u0643\u0644\u0645 \u0628\u0631\u0627\u062D\u062A\u0643." })
-      ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("ul", { className: "wasla-chat-log", children: [
-        bubbles.map((bubble) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { className: "wasla-bubble " + (bubble.from === "you" ? "is-you" : "is-bot"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-bubble-who", children: bubble.from === "you" ? "\u0627\u0646\u062A" : "\u0627\u0644\u0645\u0633\u0627\u0639\u062F" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { children: bubble.text })
-        ] }, bubble.id)),
-        busy ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { className: "wasla-bubble is-bot is-busy", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "wasla-bubble-who", children: "\u0627\u0644\u0645\u0633\u0627\u0639\u062F" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { children: "\u0628\u0633\u0645\u0639 \u0648\u0628\u0641\u0643\u0631\u2026" })
-        ] }) : null
-      ] }),
-      error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "wasla-login-error", children: error }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "wasla-composer", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-          "button",
-          {
-            type: "button",
-            className: "wasla-mic" + (recording ? " is-recording" : ""),
-            onClick: recording ? stopRecording : startRecording,
-            disabled: busy,
-            "aria-label": recording ? "\u0648\u0642\u0641 \u0627\u0644\u062A\u0633\u062C\u064A\u0644" : "\u0633\u062C\u0651\u0644 \u0641\u0648\u064A\u0633 \u0646\u0648\u062A",
-            children: recording ? "\u25A0" : "\u{1F399}"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-          "input",
-          {
-            className: "wasla-composer-input",
-            value: draft,
-            onChange: (event) => setDraft(event.target.value),
-            onKeyDown: (event) => {
-              if (event.key === "Enter") sendText();
-            },
-            placeholder: recording ? "\u0628\u064A\u0633\u062C\u0644\u2026 \u062F\u0648\u0633 \u0627\u0644\u0645\u0627\u064A\u0643 \u062A\u0627\u0646\u064A \u0639\u0634\u0627\u0646 \u064A\u0628\u0639\u062A" : "\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u062A\u0643\u2026",
-            disabled: busy || recording
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "wasla-send", onClick: sendText, disabled: busy || recording || !draft.trim(), children: "\u0627\u0628\u0639\u062A" })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "wasla-login-note", children: [
+        "\u0627\u0644\u062D\u0633\u0627\u0628: ",
+        account.title,
+        " \xB7 \u0627\u0644\u0637\u0641\u0644: ",
+        child,
+        " \xB7 ",
+        band
       ] })
     ] });
   }
@@ -15718,7 +15575,7 @@ Error generating stack: ` + i.message + `
         ),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Route, { path: "/log", element: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(LogScreen, { entries, onClear: () => log.update([]) }) }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Route, { path: "/parents", element: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ParentsScreen, { entries }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Route, { path: "/chat", element: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Chat, { account, entries, profile: profile.value }) })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Route, { path: "/recap", element: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Recap, { account, entries, profile: profile.value }) })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Closing, { children: "\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A \u0648\u0627\u0644\u062F\u0641\u062A\u0631 \u0645\u062D\u0641\u0648\u0638\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0627\u0644\u0644\u064A \u0645\u0641\u062A\u0648\u062D \u0639\u0644\u064A\u0647 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0628\u0639\u062A\u0648\u0627 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631 \u0628\u0631\u0647." }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(BottomNav, { account })

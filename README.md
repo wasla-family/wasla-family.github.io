@@ -32,23 +32,19 @@
 - **تسجيل الإحساس** — الطفل أو الأهل بيختاروا الإحساس من مجموعة كلمات (فرحان، زعلان، متضايق، خايف، مرتاح…) ويضيفوا جملة لو حابين.
 - **دفتر الإحساس** — كل اللي اتسجل بالترتيب، مع أكتر إحساس متكرر.
 - **صفحة للأهل** — إزاي تشغّل الكارت، وإيه اللي تقوله وإيه اللي ما تقوله.
-- **مساعد الأهل** — بيقرا سجل الطفل الحقيقي على التطبيق (الكارت، الإحساس، الجملة، الوقت) ويرد بملخص: الطفل عمل إيه، وإيه الإحساس الغالب، وخطوة صغيرة لبكرة. بيقبل كلام مكتوب أو **فويس نوت**.
+- **ملخص الدفتر** — حساب محلي جوّه المتصفح: عدد الإحساسات النهاردة وفي آخر ٧ أيام، والإحساس الغالب، والكروت اللي اتستخدمت، ومقارنة بالأسبوع اللي فات، وكارت مقترح لليوم اللي بعده.
 - **شاشة دخول** بثلاث حسابات، والجلسة بتفضل محفوظة على الجهاز.
 - **شريط تنقل سفلي بأيقونات**، وأيقونة تطبيق، وبيشتغل كتطبيق مثبّت (PWA).
 
-## مساعد الأهل بيشتغل إزاي
+## ملخص الدفتر بيشتغل إزاي
 
-المساعد بيستخدم Gemini Flash من جوجل. عشان يشتغل:
+الملخص بيتحسب من الدفتر نفسه، جوّه المتصفح، بكود بسيط: بيجمع الإحساسات ويطلع الأكثر تكرارًا والكروت المستخدمة والمقارنة بالأسبوع اللي فات. مفيش مفتاح، مفيش حساب على أي خدمة، ومفيش أي طلب شبكة بعد ما الصفحة تفتح — مفيش حاجة بتطلع من الموبايل.
 
-1. اطلع مفتاح مجاني من [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-2. ادخل التطبيق بحساب `father` أو `mother`.
-3. افتح **المساعد**، الصق المفتاح، واضغط **احفظ المفتاح**.
-
-المفتاح بيتحفظ على الجهاز نفسه بس، ومش بيتبعت لأي حد غير جوجل. من غير مفتاح، باقي التطبيق شغال عادي.
+الكارت المقترح بيتختار من الكروت اللي لسه ما اتستخدمتش في الفئة العمرية المختارة، وبيتغيّر حسب نوع الإحساس الغالب: لو الإحساس صعب، الاقتراح بيركز على الاستماع من غير تصحيح؛ ولو الإحساسات الحلوة أكتر، الاقتراح بيركز على الاستمرار على العادة.
 
 ## الخصوصية
 
-كل حاجة — الحسابات، الإحساسات، الدفتر، المفتاح — بتتحفظ على الموبايل اللي فاتح التطبيق، مفيش سيرفر بيستقبل بيانات، ومفيش إعلانات ولا تتبّع. لو فتحت اللينك من موبايل تاني، هتلاقي دفتر جديد.
+كل حاجة — الحسابات، الإحساسات، الدفتر — بتتحفظ على الموبايل اللي فاتح التطبيق، مفيش سيرفر بيستقبل بيانات، ومفيش إعلانات ولا تتبّع. لو فتحت اللينك من موبايل تاني، هتلاقي دفتر جديد.
 
 ## لقطات
 
@@ -60,9 +56,9 @@
 | --- | --- |
 | ![الكروت](docs/screenshots/cards.png) | ![الدفتر](docs/screenshots/journal.png) |
 
-| مساعد الأهل |
+| ملخص الدفتر |
 | --- |
-| ![المساعد](docs/screenshots/assistant.png) |
+| ![ملخص الدفتر](docs/screenshots/recap.png) |
 
 ## التشغيل محليًا
 
@@ -110,21 +106,23 @@ Add it to a phone's home screen and it opens like an app.
 - **Feeling capture:** the child or a parent picks a feeling word and can add one line in their own words.
 - **Journal:** everything recorded, in order, with the most frequent feeling on top.
 - **A parents' page:** how to run a card, what to say, and what not to say.
-- **Parents' assistant:** reads the child's real journal entries (card, feeling, note, time) and answers with a short summary, the dominant feeling and one small next step. It takes typed text or a **voice note**.
+- **Journal recap:** a local, in-browser summary: how many feelings were recorded today and over the last 7 days, the most frequent feeling, the cards used, a comparison with the previous week, and one suggested card for the next day.
 - **Sign-in** with three accounts; the session stays on the device.
 - **Bottom navigation with icons**, an app icon, and home-screen install (PWA).
 
-## How the assistant works
+## How the recap works
 
-It uses Google's Gemini Flash. To turn it on: get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in as `father` or `mother`, open **المساعد**, paste the key and save. The key is stored on that device only and goes nowhere except Google. Without a key, the rest of the app works normally.
+The recap is computed from the journal in the browser with plain code: it counts the feelings, finds the most frequent one, lists the cards used and compares the last 7 days with the week before. There is no key, no third-party account, and no network request after the page loads. Nothing leaves the phone.
+
+The suggested card is the first card the family has not used yet in the chosen age band, and the advice around it changes with the dominant feeling: a hard feeling points at listening without correcting, while mostly good feelings point at keeping the daily habit.
 
 ## Privacy
 
-Accounts, feelings, the journal and the key all live in the phone's local storage. There is no server, no account backend, no ads and no tracking. Opening the link on another phone starts a fresh journal.
+Accounts, feelings and the journal all live in the phone's local storage. There is no server, no account backend, no ads, no tracking and no outbound requests. Opening the link on another phone starts a fresh journal.
 
 ## Screenshots
 
-See the table above (login, home, cards, journal, parents' assistant).
+See the table above (login, home, cards, journal, journal recap).
 
 ## Running it locally
 
