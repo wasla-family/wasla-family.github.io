@@ -14903,8 +14903,7 @@ Error generating stack: ` + i.message + `
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "wasla-h2", children: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629" }),
         today.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "wasla-lead", children: [
-            child,
-            " \u0633\u062C\u0651\u0644 ",
+            "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0641\u064A\u0647 ",
             arabicNumber(today.length),
             " ",
             feelingNoun(today.length),
