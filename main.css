@@ -1510,3 +1510,378 @@ textarea:focus-visible {
   font-size: var(--wasla-t5);
   color: var(--wasla-ink);
 }
+
+/* ---- حسابات وصلاحيات (أدمن) ---- */
+.wasla-badge-admin {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--wasla-navy);
+  color: #ffffff;
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+}
+.wasla-tabbar.is-many .wasla-tab {
+  padding: 6px 0;
+}
+.wasla-tabbar.is-many .wasla-tab-label {
+  font-size: 10px;
+}
+.wasla-tabbar.is-many .wasla-tab-icon {
+  width: 20px;
+  height: 20px;
+}
+.wasla-login-accounts-title {
+  margin: 0;
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: var(--wasla-ink-2);
+}
+.wasla-login-account {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  text-align: start;
+  border: 1px solid var(--wasla-hair);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: var(--wasla-t5);
+  color: var(--wasla-ink);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.wasla-login-account:active {
+  transform: scale(0.99);
+  border-color: var(--wasla-teal);
+}
+.wasla-login-account-user {
+  font-weight: 700;
+}
+.wasla-login-account-pass {
+  color: var(--wasla-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wasla-login-account-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wasla-login-account-pass {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-inline-start: 2px;
+  font-size: var(--wasla-t6);
+  color: var(--wasla-ink-2);
+}
+.wasla-login-account.is-gated {
+  background: #fbfcfd;
+  border-style: dashed;
+}
+.wasla-login-account-hint {
+  font-size: var(--wasla-t6);
+  color: var(--wasla-ink-2);
+  padding-inline-start: 2px;
+}
+.wasla-login-account-go {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--wasla-teal-soft);
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: var(--wasla-teal-deep);
+}
+.wasla-login-accounts-note {
+  margin: 0;
+  font-size: var(--wasla-t6);
+  line-height: 1.7;
+  color: var(--wasla-ink-2);
+}
+.wasla-admin-note {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: var(--wasla-t5);
+  line-height: 1.6;
+}
+.wasla-admin-note-ok {
+  background: var(--wasla-teal-soft);
+  color: var(--wasla-teal-deep);
+}
+.wasla-admin-note-error {
+  background: #fbe5e0;
+  color: #a83a26;
+}
+.wasla-matrix-wrap {
+  overflow-x: auto;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+.wasla-matrix {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 10.5px;
+}
+.wasla-matrix th,
+.wasla-matrix td {
+  padding: 9px 3px;
+  border-bottom: 1px solid var(--wasla-hair);
+  text-align: center;
+  white-space: nowrap;
+}
+.wasla-matrix thead th {
+  color: var(--wasla-ink-2);
+  font-weight: 700;
+}
+.wasla-matrix tbody th {
+  text-align: start;
+  font-weight: 700;
+  color: var(--wasla-ink);
+  padding-inline-end: 8px;
+}
+.wasla-matrix tbody tr:last-child th,
+.wasla-matrix tbody tr:last-child td {
+  border-bottom: 0;
+}
+.wasla-matrix-user {
+  color: var(--wasla-ink-2);
+  font-weight: 400;
+}
+.wasla-matrix td.is-on {
+  color: var(--wasla-teal-deep);
+  font-weight: 800;
+}
+.wasla-matrix td.is-off {
+  color: #c3cbd2;
+}
+.wasla-account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wasla-account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--wasla-hair);
+  border-radius: 16px;
+  padding: 12px;
+  background: #fcfdfe;
+}
+.wasla-account.is-me {
+  border-color: var(--wasla-teal);
+  background: var(--wasla-teal-soft);
+}
+.wasla-account-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wasla-account-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wasla-account-title {
+  font-size: var(--wasla-t3);
+  font-weight: 800;
+  color: var(--wasla-ink);
+}
+.wasla-account-user {
+  font-size: var(--wasla-t5);
+  color: var(--wasla-ink-2);
+}
+.wasla-account-me {
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: var(--wasla-teal-deep);
+}
+.wasla-role {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+}
+.wasla-role-admin {
+  background: var(--wasla-navy);
+  color: #ffffff;
+}
+.wasla-role-parent {
+  background: var(--wasla-navy-soft);
+  color: var(--wasla-navy);
+}
+.wasla-role-child {
+  background: #fdf2da;
+  color: #8a6216;
+}
+.wasla-perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wasla-perm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid var(--wasla-hair);
+  border-radius: 999px;
+  background: #ffffff;
+  font: inherit;
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: var(--wasla-ink-2);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.wasla-perm.is-on {
+  background: var(--wasla-teal-soft);
+  border-color: var(--wasla-teal);
+  color: var(--wasla-teal-deep);
+}
+.wasla-perm.is-locked {
+  opacity: 0.7;
+  cursor: default;
+}
+.wasla-perm-mark {
+  font-size: 12px;
+}
+.wasla-account-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px dashed var(--wasla-hair);
+  padding-top: 10px;
+}
+.wasla-pass {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wasla-pass-label {
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: var(--wasla-ink-2);
+}
+.wasla-pass-value {
+  font-size: var(--wasla-t5);
+  letter-spacing: 1px;
+  color: var(--wasla-ink);
+}
+.wasla-pass-input {
+  flex: 1 1 110px;
+  min-width: 90px;
+  padding: 8px 10px;
+  border: 1px solid var(--wasla-hair);
+  border-radius: 10px;
+  background: #ffffff;
+  font: inherit;
+  font-size: var(--wasla-t5);
+  text-align: start;
+}
+.wasla-mini {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid var(--wasla-hair);
+  border-radius: 10px;
+  background: #ffffff;
+  font: inherit;
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: var(--wasla-ink-2);
+  cursor: pointer;
+}
+.wasla-mini-go {
+  border-color: var(--wasla-teal);
+  background: var(--wasla-teal-soft);
+  color: var(--wasla-teal-deep);
+}
+.wasla-danger {
+  align-self: flex-start;
+  padding: 8px 12px;
+  border: 1px solid #f0c3ba;
+  border-radius: 10px;
+  background: #fdf0ed;
+  font: inherit;
+  font-size: var(--wasla-t6);
+  font-weight: 700;
+  color: #a83a26;
+  cursor: pointer;
+}
+.wasla-danger.is-armed {
+  background: #a83a26;
+  border-color: #a83a26;
+  color: #ffffff;
+}
+.wasla-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.wasla-form-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.wasla-form-label {
+  font-size: var(--wasla-t5);
+  font-weight: 700;
+  color: var(--wasla-ink-2);
+}
+.wasla-data-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wasla-data-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wasla-data-head .wasla-h2 {
+  margin: 0;
+}
+.wasla-data-sub {
+  margin: 2px 0 0;
+  font-size: var(--wasla-t6);
+  color: var(--wasla-ink-2);
+}
+.wasla-data-meta {
+  margin: 8px 0 10px;
+  font-size: var(--wasla-t5);
+  color: var(--wasla-ink-2);
+}
+
+.wasla-pass-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wasla-pass-row .wasla-pass-input {
+  flex: 1 1 120px;
+}
+.wasla-data-list .wasla-panel {
+  margin-bottom: 0;
+}
+.wasla-data-list .wasla-panel.is-empty .wasla-data-meta {
+  margin-bottom: 0;
+}
+.wasla-data-list .wasla-panel.is-empty {
+  padding: 13px 14px;
+}
