@@ -41,5 +41,18 @@
         })();
 </script>
         <script src="1-main.js?v=ad2026b4"></script>
-    </body>
+            <script>
+        /* Temporary: keeps the trial-panel caption true while the admin row is gated.
+           Remove this block when the bundle itself carries the corrected line. */
+        (function () {
+            var TEXT = "حسابات التجربة — الأب والأم والطفل يدخلوا بضغطة، والأدمن باسمه وكلمة سرّه";
+            function fix() {
+                var el = document.querySelector(".wasla-login-accounts-title");
+                if (el && el.textContent !== TEXT) el.textContent = TEXT;
+            }
+            new MutationObserver(fix).observe(document.body, { childList: true, subtree: true });
+            fix();
+        })();
+        </script>
+</body>
 </html>
