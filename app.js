@@ -1,7 +1,15 @@
 /* وصلة · Wasla — app */
 (function () {
   "use strict";
-  const D = window.WASLA_DATA;
+  const D = (function () {
+    const conv = (v) => {
+      if (typeof v === "string") return v.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 1632));
+      if (Array.isArray(v)) return v.map(conv);
+      if (v && typeof v === "object") { const o = {}; Object.keys(v).forEach((k) => { o[k] = conv(v[k]); }); return o; }
+      return v;
+    };
+    return conv(window.WASLA_DATA);
+  })();
   const BANDS = D.bands, FEELINGS = D.feelings, GROUPS = D.groups, CARDS = D.cards, ZONES = D.zones;
   const PLINES = D.parentLines, OPENERS = D.openers, CLOSERS = D.closers;
 
@@ -74,7 +82,8 @@
 
   /* ---------------- utils ---------------- */
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const ar = (n) => Number(n).toLocaleString("ar-EG");
+  const toLatin = (str) => String(str).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 1632));
+  const ar = (n) => toLatin(Number(n).toLocaleString("en-US"));
   const uid = () => "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function fmtWhen(iso) {
     const d = new Date(iso), now = new Date();
@@ -218,7 +227,7 @@
       '<p class="lead">اختار حسابك وادخل بضغطة. كل حاجة بتتحفظ على الجهاز، ومفيش حاجة بتطلع منه.</p>' +
       '<div class="accounts">' + SEED_USERS.map(function (u) {
         return '<button class="account" data-role="' + u.role + '" data-act="login-as" data-user="' + u.username + '">' +
-          '<span class="av">' + PERSON[u.role] + "</span><b>" + u.title + "</b><span>" + (u.role === "child" ? "حساب الطفل" : "حساب الأب/الأم") + "</span></button>";
+          '<span class="av">' + PERSON[u.role] + "</span><b>" + u.title + "</b><span>" + (u.role === "child" ? "حساب الطفل" : u.role === "mother" ? "حساب الأم" : "حساب الأب") + "</span></button>";
       }).join("") + "</div>" +
       '<div class="divider">أو اكتب اسم المستخدم</div>' +
       '<div class="panel" style="display:flex;flex-direction:column;gap:13px">' +
@@ -291,8 +300,8 @@
       '<button class="btn" data-act="another-line">جملة تانية</button></div>' +
       '<div class="stats"><div class="stat"><b>' + ar(week.length) + "</b><span>إحساس وصلك الأسبوع ده</span></div>" +
       '<div class="stat"><b>' + ar(childEntries.length) + "</b><span>إحساس في الدفتر المشترك</span></div></div>" +
-      '<button class="tile" data-act="go" data-route="/parents"><span class="ic">' + svg("heart") + "</span><span><b>إزاي ترد</b><span>جمل بتفتح الكلام وجمل بتقفله، و٣ خطوات تسمع بيها.</span></span>" + svg("arrow", "arrow") + "</button>" +
-      '<button class="tile" data-act="go" data-route="/recap"><span class="ic">' + svg("recap") + "</span><span><b>الملخص</b><span>آخر ٧ أيام: الإحساس الغالب والكروت اللي اتعملت.</span></span>" + svg("arrow", "arrow") + "</button>" +
+      '<button class="tile" data-act="go" data-route="/parents"><span class="ic">' + svg("heart") + "</span><span><b>إزاي ترد</b><span>جمل بتفتح الكلام وجمل بتقفله، و3 خطوات تسمع بيها.</span></span>" + svg("arrow", "arrow") + "</button>" +
+      '<button class="tile" data-act="go" data-route="/recap"><span class="ic">' + svg("recap") + "</span><span><b>الملخص</b><span>آخر 7 أيام: الإحساس الغالب والكروت اللي اتعملت.</span></span>" + svg("arrow", "arrow") + "</button>" +
       '<button class="tile" data-act="go" data-route="/cards"><span class="ic">' + svg("cards") + "</span><span><b>اعملوا كارت سوا</b><span>" + ar(CARDS.length) + " نشاط من ٥ لـ ١٢ دقيقة.</span></span>" + svg("arrow", "arrow") + "</button>" +
       "</div>";
   }
@@ -384,7 +393,7 @@
         }).join("") + "</div></div>";
       foot = '<button class="btn btn-ghost" data-act="flow-back">رجوع</button><button class="btn" style="flex:1" data-act="flow-next">' + (f.zone ? "التالي" : "مش مهم، التالي") + "</button>";
     } else if (f.step === 3) {
-      body = '<p class="flow-q">تحب تقولها إزاي؟</p><p class="flow-sub">اكتب، أو ارسم، أو سجّل صوتك ١٠ ثواني. أي حاجة تحبها، وممكن تسيبها فاضية.</p>' +
+      body = '<p class="flow-q">تحب تقولها إزاي؟</p><p class="flow-sub">اكتب، أو ارسم، أو سجّل صوتك 10 ثواني. أي حاجة تحبها، وممكن تسيبها فاضية.</p>' +
         '<div class="tabs">' + [["write", "اكتب", "pencil"], ["draw", "ارسم", "brush"], ["voice", "صوت", "mic"]].map(function (t) {
           return '<button class="tab' + (f.tab === t[0] ? " is-on" : "") + '" data-act="flow-tab" data-id="' + t[0] + '">' + svg(t[2]) + t[1] + "</button>";
         }).join("") + "</div>" +
@@ -464,8 +473,8 @@
       (f.voice
         ? '<audio controls src="' + f.voice + '"></audio><p class="rec-hint">تسجيلك محفوظ. تقدر تسجّل تاني لو حبيت.</p>'
         : '<button class="rec-btn' + (recorder && recorder.recording ? " is-rec" : "") + '" data-act="' + (recorder && recorder.recording ? "rec-stop" : "rec-start") + '" aria-label="تسجيل صوت">' + svg(recorder && recorder.recording ? "check" : "mic") + "</button>" +
-          '<p class="rec-time">' + (recorder && recorder.recording ? (ar(recorder.left) + " ثانية") : "١٠ ثواني") + "</p>" +
-          '<p class="rec-hint">دوس وسجّل ١٠ ثواني. الصوت بيفضل على جهازك بس.</p>') +
+          '<p class="rec-time">' + (recorder && recorder.recording ? (ar(recorder.left) + " ثانية") : "10 ثواني") + "</p>" +
+          '<p class="rec-hint">دوس وسجّل 10 ثواني. الصوت بيفضل على جهازك بس.</p>') +
       "</div>";
   }
 
@@ -564,11 +573,11 @@
       '<div class="page-head"><h1 class="h1">الملخص</h1><p class="lead">محسوب من الدفتر المشترك بس، على الجهاز، من غير إنترنت ومن غير أي خدمة برّه.</p></div>' +
       '<div class="tiles">' +
       '<div class="tile-n"><b>' + ar(today.length) + "</b><span>النهاردة</span></div>" +
-      '<div class="tile-n"><b>' + ar(week.length) + "</b><span>آخر ٧ أيام</span></div>" +
+      '<div class="tile-n"><b>' + ar(week.length) + "</b><span>آخر 7 أيام</span></div>" +
       '<div class="tile-n"><b>' + (change === 0 ? "=" : (change > 0 ? "+" : "−") + ar(Math.abs(change))) + "</b><span>عن الأسبوع اللي فات</span></div>" +
       "</div>" +
-      '<div class="panel" style="margin-top:14px"><h2 class="h3">آخر ٧ أيام</h2>' +
-      '<div class="week" role="img" aria-label="عدد الإحساسات في آخر ٧ أيام">' + days.map(function (d) {
+      '<div class="panel" style="margin-top:14px"><h2 class="h3">آخر 7 أيام</h2>' +
+      '<div class="week" role="img" aria-label="عدد الإحساسات في آخر 7 أيام">' + days.map(function (d) {
         return '<div class="wday"><span class="ct">' + (d.n ? ar(d.n) : "") + '</span><span class="bar' + (d.n ? " has" : "") + '" style="height:' + Math.max(6, Math.round(d.n / peak * 62)) + 'px"></span><span class="lb">' + d.d.toLocaleDateString("ar-EG", { weekday: "short" }) + "</span></div>";
       }).join("") + "</div></div>" +
       (wk.length
