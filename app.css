@@ -422,3 +422,5 @@ body.teen .done .big svg{width:64px; height:64px; filter:saturate(.35)}
 body.teen .act-ico{background:#eef0f3}
 body.teen .filter.is-on{background:#242a33}
 body.teen .filters .filter{border-radius:999px}
+.act-caret{width:18px;height:18px;flex:0 0 auto}
+.act-meta .chip{white-space:nowrap}
