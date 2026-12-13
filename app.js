@@ -143,6 +143,7 @@
     heart: '<path d="M12 20s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3C19.5 15.6 12 20 12 20z"/>',
     check: '<path d="M5 12.5 9.5 17 19 6.5"/>',
     trash: '<path d="M4.5 7h15M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7M6.5 7l.9 12.1A1.4 1.4 0 0 0 8.8 20.4h6.4a1.4 1.4 0 0 0 1.4-1.3L17.5 7"/>',
+    child: '<circle cx="12" cy="8.6" r="3.3"/><path d="M5.6 20c0-3.6 2.9-5.8 6.4-5.8s6.4 2.2 6.4 5.8"/>',
     people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6"/><path d="M16.5 8.2a3 3 0 0 1 0 5.6"/><path d="M17.5 20c0-2.4-.6-4-1.8-5"/>',
   };
   /* ---------------- feeling faces (SVG) ---------------- */
@@ -179,7 +180,7 @@
   const brand = (small) => '<div class="brand"><span class="brand-mark">' + MARK + '</span><span><span class="brand-name">وصلة<span class="brand-en">Wasla</span></span>' + (small ? "" : '<span class="brand-tag">لأن كل لحظة تفرق</span>') + "</span></div>";
 
   /* ---------------- router ---------------- */
-  const ROUTES = ["/", "/cards", "/log", "/private", "/parents", "/recap", "/capture"];
+  const ROUTES = ["/", "/cards", "/log", "/private", "/parents", "/recap", "/capture", "/talk"];
   function navigate(route) {
     const next = "#" + route;
     if (window.location.hash === next) { render(); }
@@ -192,6 +193,7 @@
   window.addEventListener("hashchange", function () {
     state.route = currentRoute();
     if (state.route !== "/capture") state.flow = null;
+    if (state.route !== "/talk") { stopTalkTimer(); } else { state.talk = null; stopTalkTimer(); }
     if (state.route === "/capture" && !state.flow) { window.location.replace("#/"); return; }
     render();
     window.scrollTo(0, 0);
@@ -277,6 +279,7 @@
       '<div class="stats"><div class="stat"><b>' + ar(week.length) + "</b><span>" + feelingNoun(week.length) + " الأسبوع ده</span></div>" +
       '<div class="stat"><b>' + ar(priv) + "</b><span>إحساس خاص بيك لوحدك</span></div></div>" +
       '<button class="tile" data-act="go" data-route="/private"><span class="ic">' + svg("lock") + "</span><span><b>مساحة ليك لوحدك</b><span>اكتب أو ارسم براحتك. مفيش حاجة هنا بتوصل لماما وبابا.</span></span>" + svg("arrow", "arrow") + "</button>" +
+      '<button class="tile" data-act="go" data-route="/talk"><span class="ic">' + svg("people") + "</span><span><b>موعد الكلام</b><span>10 دقايق مع ماما أو بابا. انت تحكي، وهما يسمعوا.</span></span>" + svg("arrow", "arrow") + "</button>" +
       '<button class="tile" data-act="go" data-route="/cards"><span class="ic">' + svg("cards") + "</span><span><b>الكروت الـ" + ar(CARDS.length) + "</b><span>نشاط صغير تعمله مع أهلك، وبعده تسجل إحساسك.</span></span>" + svg("arrow", "arrow") + "</button>" +
       "</div>";
   }
@@ -300,6 +303,7 @@
       '<button class="btn" data-act="another-line">جملة تانية</button></div>' +
       '<div class="stats"><div class="stat"><b>' + ar(week.length) + "</b><span>إحساس وصلك الأسبوع ده</span></div>" +
       '<div class="stat"><b>' + ar(childEntries.length) + "</b><span>إحساس في الدفتر المشترك</span></div></div>" +
+      '<button class="tile" data-act="go" data-route="/talk"><span class="ic">' + svg("people") + "</span><span><b>موعد الكلام</b><span>10 دقايق مرة في الأسبوع: الطفل يحكي، وانت تسمع.</span></span>" + svg("arrow", "arrow") + "</button>" +
       '<button class="tile" data-act="go" data-route="/parents"><span class="ic">' + svg("heart") + "</span><span><b>إزاي ترد</b><span>جمل بتفتح الكلام وجمل بتقفله، و3 خطوات تسمع بيها.</span></span>" + svg("arrow", "arrow") + "</button>" +
       '<button class="tile" data-act="go" data-route="/recap"><span class="ic">' + svg("recap") + "</span><span><b>الملخص</b><span>آخر 7 أيام: الإحساس الغالب والكروت اللي اتعملت.</span></span>" + svg("arrow", "arrow") + "</button>" +
       '<button class="tile" data-act="go" data-route="/cards"><span class="ic">' + svg("cards") + "</span><span><b>اعملوا كارت سوا</b><span>" + ar(CARDS.length) + " نشاط من ٥ لـ ١٢ دقيقة.</span></span>" + svg("arrow", "arrow") + "</button>" +
@@ -417,6 +421,9 @@
       const fl = feelingById(e.feeling) || { id: "mesh-aref", label: "" };
       body = '<div class="done"><span class="big">' + face(e.feeling, 84) + "</span>" +
         "<h2>اتسجل إحساسك</h2>" +
+        (e.visibility === "shared" && e.who === "child"
+          ? '<div class="say-out"><span class="k">قولها بصوتك لماما أو بابا</span><p>«' + esc(sayOutSentence(e)) + '»</p></div>'
+          : "") +
         '<p class="lead" style="max-width:330px">' + (e.visibility === "private"
           ? "ده فضل بينك وبين نفسك. محدش هيشوفه، ولا أهلك."
           : "أهلك هيشوفوه في الدفتر. ولو حبيت تحتفظ بحاجة لنفسك، استعمل «مساحتي».") + "</p></div>";
@@ -610,6 +617,110 @@
       "</div></div>";
   }
 
+
+  /* ---------------- موعد الكلام ---------------- */
+  const TALK_SECONDS = 600;
+  let talkTimer = null;
+  function weekSharedChild() {
+    const from = Date.now() - 7 * 864e5;
+    return state.entries.filter((e) => e.who === "child" && e.visibility === "shared" && new Date(e.at).getTime() >= from);
+  }
+  function openTalk() {
+    const week = weekSharedChild();
+    const counts = new Map();
+    week.forEach((e) => counts.set(e.feeling, (counts.get(e.feeling) || 0) + 1));
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    const feelingId = top ? top[0] : null;
+    const entry = feelingId ? week.filter((e) => e.feeling === feelingId).sort((a, b) => new Date(b.at) - new Date(a.at))[0] : null;
+    state.talk = { step: 1, left: TALK_SECONDS, running: false, feelingId: feelingId, entryId: entry ? entry.id : null };
+    if (state.route === "/talk") render(); else navigate("/talk");
+  }
+  function stopTalkTimer() {
+    if (talkTimer) { clearInterval(talkTimer); talkTimer = null; }
+    if (state.talk) state.talk.running = false;
+  }
+  function startTalkTimer() {
+    if (!state.talk || talkTimer) return;
+    state.talk.running = true;
+    talkTimer = setInterval(function () {
+      if (!state.talk) { stopTalkTimer(); return; }
+      state.talk.left -= 1;
+      const el = document.getElementById("talk-timer");
+      if (el) el.textContent = clock(state.talk.left);
+      if (state.talk.left <= 0) { stopTalkTimer(); state.talk.step = 4; render(); }
+    }, 1000);
+    const el = document.getElementById("talk-timer");
+    if (el) el.textContent = clock(state.talk.left);
+  }
+  function clock(total) {
+    const m = Math.max(0, Math.floor(total / 60));
+    const s = Math.max(0, total % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function talkSteps() {
+    const t = state.talk || {};
+    const f = t.feelingId ? feelingById(t.feelingId) : null;
+    const entry = t.entryId ? state.entries.find((e) => e.id === t.entryId) : null;
+    const label = f ? f.label : "";
+    const first = f
+      ? "إيه اللي حصل الأسبوع ده وخلاك تحس إنك " + label + (entry && entry.note ? "؟ انت كتبت «" + entry.note + "»، ابدأ من هنا." : "؟ احكي بالراحة، من غير ترتيب.")
+      : "إيه أحلى حاجة حصلت النهاردة؟ وإيه أصعب حاجة؟ ابدأ باللي تحبه.";
+    return [
+      { who: "الطفل", icon: "child", title: "احكي براحتك", body: first },
+      { who: "الأهل", icon: "parents", title: "اسمع وبس", body: "من غير ما تقاطع، ومن غير نصيحة. لما يخلص، قول جملة واحدة: «سمعتك، وفهمت إن ...». من غير «بس» ومن غير «لو كنت مكانك»." },
+      { who: "الطفل", icon: "child", title: "خطوة صغيرة", body: "إيه حاجة واحدة صغيرة نفسك تعملها معاهم الأسبوع الجاي؟ قولها بصوتك." }
+    ];
+  }
+  function talkScreen() {
+    if (!state.talk) openTalk();
+    const t = state.talk;
+    if (!t) return "";
+    const f = t.feelingId ? feelingById(t.feelingId) : null;
+    const steps = talkSteps();
+    let body = "";
+    if (t.step === 4) {
+      body = '<div class="done"><span class="big">' + face(t.feelingId || "mesh-aref", 76) + "</span>" +
+        '<h2>خلصتوا</h2>' +
+        '<p class="lead" style="max-width:340px">عشر دقايق بس، وكان في حد سامع. نفس الميعاد الأسبوع الجاي — ولو حصل حاجة قبل كده، متستنوش.</p>' +
+        '<p class="small">' + (t.left <= 0 ? "الوقت خلص." : "الوقت لسه فيه " + clock(t.left) + " لو حبيتوا تكمّلوا.") + "</p></div>";
+    } else {
+      const step = steps[t.step - 1];
+      body = '<div class="talk-card"><span class="talk-who ' + (step.icon === "child" ? "is-child" : "is-parent") + '">' +
+        (step.icon === "child" ? svg("child") : svg("parents")) + step.who + "</span>" +
+        "<h2>" + esc(step.title) + "</h2><p>" + esc(step.body) + "</p></div>";
+    }
+    return '<div class="screen">' +
+      '<div class="page-head"><p class="eyebrow">مرة في الأسبوع · 10 دقايق</p><h1 class="h1">موعد الكلام</h1>' +
+      '<p class="lead">صفحة واحدة للطفل ولأهله مع بعض. الطفل يقول، والأهل يسمعوا من غير ما يقاطعوا.</p></div>' +
+      (f
+        ? '<div class="panel talk-feel"><div class="entry-top"><span class="entry-feel">' + face(f.id, 34) + " " + f.label + "</span>" +
+          '<span class="entry-when">إحساس الأسبوع</span></div>' +
+          (t.entryId && state.entries.find((e) => e.id === t.entryId && e.note) ? '<p class="entry-note">«' + esc(state.entries.find((e) => e.id === t.entryId).note) + "»</p>" : "") +
+          "</div>"
+        : '<div class="panel tint-gold"><b style="display:block;font-size:15.5px;color:#8a5f10">لسه مفيش إحساس اتشارك الأسبوع ده</b>' +
+          '<p class="lead" style="margin-top:4px">مش مشكلة. نبدأ بسؤال خفيف، والكلام هيجيب بعضه.</p></div>') +
+      (t.step < 4 ? '<div class="talk-bar"><span class="talk-timer" id="talk-timer">' + clock(t.left) + "</span>" +
+        '<span class="talk-progress">خطوة ' + ar(t.step) + " من " + ar(3) + "</span></div>" : "") +
+      body +
+      '<div class="talk-actions">' +
+      (t.step === 1 && !t.running ? '<button class="btn btn-coral btn-wide" data-act="talk-start">نبدأ</button>' : "") +
+      (t.step > 1 && t.step < 4 ? '<button class="btn btn-ghost" data-act="talk-back">رجوع</button>' : "") +
+      (t.step < 3 ? '<button class="btn" style="flex:1" data-act="talk-next">التالي</button>' : "") +
+      (t.step === 3 ? '<button class="btn btn-teal" style="flex:1" data-act="talk-done">خلصنا</button>' : "") +
+      (t.step === 4 ? '<button class="btn" style="flex:1" data-act="talk-again">نبدأ من الأول</button>' : "") +
+      "</div>" +
+      '<p class="small" style="text-align:center;margin-top:10px">مفيش تسجيل ومفيش حفظ للكلام. الصفحة دي بس عشان تجمعكم في نفس الدقيقة.</p>' +
+      "</div>";
+  }
+  function sayOutSentence(entry) {
+    const f = feelingById(entry.feeling) || { label: "" };
+    const card = entry.cardId ? cardById(entry.cardId) : null;
+    let note = (entry.note || "").trim().replace(/[.،]+$/, "");
+    if (note) return "ماما أو بابا، أنا حاسس إني " + f.label + ". " + note + ". ممكن تسمعني شوية؟";
+    if (card) return "ماما أو بابا، عملنا كارت «" + card.title + "» وأنا حاسس إني " + f.label + ". تحب أحكيلك؟";
+    return "ماما أو بابا، أنا حاسس إني " + f.label + " النهاردة. ممكن أقعد معاك شوية؟";
+  }
+
   /* ---------------- render ---------------- */
   function screenFor() {
     switch (state.route) {
@@ -618,6 +729,7 @@
       case "/private": return privateScreen();
       case "/parents": return parentsScreen();
       case "/recap": return recapScreen();
+      case "/talk": return talkScreen();
       default: return homeScreen();
     }
   }
@@ -887,6 +999,11 @@
         render();
         break;
       }
+      case "talk-start": startTalkTimer(); render(); break;
+      case "talk-next": state.talk.step = Math.min(3, state.talk.step + 1); render(); break;
+      case "talk-back": state.talk.step = Math.max(1, state.talk.step - 1); render(); break;
+      case "talk-done": stopTalkTimer(); state.talk.step = 4; render(); break;
+      case "talk-again": stopTalkTimer(); openTalk(); break;
       case "pad-color": state.flow.color = id; render(); break;
       case "pad-size": state.flow.size = Number(id); render(); break;
       case "pad-undo": state.flow.strokes.pop(); render(); break;
