@@ -364,3 +364,61 @@ a{color:var(--teal); text-decoration:none}
 .say-out{margin:16px 0 4px;padding:16px;border-radius:var(--r-md);background:var(--gold-soft);border:1px solid rgba(224,161,44,.28);text-align:start}
 .say-out .k{display:block;font-size:12px;font-weight:800;color:#8a5f10;letter-spacing:.03em}
 .say-out p{font-size:18px;font-weight:700;line-height:1.8;color:var(--ink);margin-top:6px}
+
+/* ---------- 13-17: calmer treatment for the child side only ---------- */
+body.teen{
+  --cream:#f5f5f6; --cream-2:#eaeaec; --paper:#ffffff; --paper-2:#f7f7f8;
+  --ink:#1b1d21; --ink-2:#4d525a; --ink-3:#83888f;
+  --navy:#242a33; --teal:#3b4654; --teal-soft:#eceef1;
+  --coral:#2f3742; --coral-soft:#eceef1; --gold:#8b8f96; --gold-soft:#f2f2f4;
+  --line:rgba(27,29,33,.09); --line-2:rgba(27,29,33,.16);
+  --r-lg:15px; --r-md:12px; --r-sm:9px;
+  --sh-1:0 1px 2px rgba(0,0,0,.035); --sh-2:0 10px 26px rgba(0,0,0,.05);
+  --t1:23px; --t2:19px; --t3:16px;
+  background-image:none; background:var(--cream);
+}
+body.teen .h1{font-weight:700; letter-spacing:-.1px; line-height:1.45}
+body.teen .h2{font-weight:700; font-size:19px}
+body.teen .lead{line-height:2.05; color:var(--ink-2)}
+body.teen .eyebrow{color:var(--ink-3); letter-spacing:.09em; font-weight:700}
+body.teen .page-head{gap:9px; margin:14px 0 24px}
+body.teen .section{margin-top:30px}
+body.teen .panel,body.teen .panel-flat,body.teen .act,body.teen .entry,body.teen .talk-card,body.teen .say,body.teen .hero-card{border-radius:var(--r-lg); box-shadow:none; border:1px solid var(--line-2)}
+body.teen .panel{padding:18px 18px}
+body.teen .hero-card{background:#242a33}
+body.teen .hero-card::after{display:none}
+body.teen .hero-card h2{font-size:19px; font-weight:700}
+body.teen .hero-card p{color:rgba(255,255,255,.72); font-size:14px}
+body.teen .btn{border-radius:10px; min-height:46px; font-size:15px; font-weight:700; box-shadow:none}
+body.teen .btn-ghost{border-width:1px}
+body.teen .btn-sm{min-height:38px; border-radius:9px}
+body.teen .feel{padding:11px 6px 9px; border-radius:11px; border-color:var(--line-2)}
+body.teen .feel .e svg{width:27px; height:27px; filter:saturate(.45); opacity:.95}
+body.teen .feel .l{font-size:12.5px; font-weight:600; color:var(--ink-2)}
+body.teen .feel.is-on{background:#fff; border-color:var(--ink-2); box-shadow:none}
+body.teen .feel-quick{gap:8px}
+body.teen .stat{border-radius:12px; box-shadow:none; border-color:var(--line-2)}
+body.teen .stat b{font-size:21px; font-weight:700}
+body.teen .tile{border-radius:12px; box-shadow:none; border-color:var(--line-2); padding:13px 14px}
+body.teen .tile .ic{width:36px; height:36px; border-radius:10px; background:#eceef1; color:var(--ink-2)}
+body.teen .chip{background:#eef0f3; color:var(--ink-2); border-color:var(--line-2)}
+body.teen .chip-coral,body.teen .chip-gold,body.teen .chip-teal{background:#eef0f3; color:var(--ink-2); border-color:var(--line-2)}
+body.teen .tabbar{background:rgba(245,245,246,.94); border-top-color:var(--line-2)}
+body.teen .navtab{border-radius:10px}
+body.teen .navtab.is-on{background:rgba(36,42,51,.06)}
+body.teen .entry{border-radius:12px; padding:15px}
+body.teen .entry-media img{border-radius:10px}
+body.teen .flow{background:var(--cream)}
+body.teen .flow-q{font-size:20px; font-weight:700}
+body.teen .tabs{background:#eaeaec}
+body.teen .tab{border-radius:9px; font-weight:600}
+body.teen .talk-card h2{font-size:19px}
+body.teen .talk-card p{font-size:16px; line-height:2.05}
+body.teen .talk-timer{font-size:22px; font-weight:700}
+body.teen .say-out{background:#f2f2f4; border-color:var(--line-2)}
+body.teen .say-out p{font-size:16.5px}
+body.teen .done h2{font-weight:700}
+body.teen .done .big svg{width:64px; height:64px; filter:saturate(.35)}
+body.teen .act-ico{background:#eef0f3}
+body.teen .filter.is-on{background:#242a33}
+body.teen .filters .filter{border-radius:999px}

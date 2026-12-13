@@ -735,6 +735,8 @@
   }
   function render() {
     const root = document.getElementById("root");
+    const teen = Boolean(state.account) && !isParent() && state.profile.band === "13-17";
+    document.body.classList.toggle("teen", teen);
     if (!state.account) {
       root.innerHTML = loginScreen();
       const u = document.getElementById("lg-user");
